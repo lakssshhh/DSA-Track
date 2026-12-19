@@ -1,0 +1,45 @@
+class Solution {
+public:
+    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
+        graph g = buildGraph(numCourses, prerequisites);
+        vector<int> degrees = computeIndegrees(g);
+        vector<int> order;
+        for (int i = 0; i < numCourses; i++) {
+            int j = 0;
+            for (; j < numCourses; j++) {
+                if (!degrees[j]) {
+                    order.push_back(j);
+                    break;
+                }
+            }
+            if (j == numCourses) {
+                return {};
+            }
+            degrees[j]--;
+            for (int v : g[j]) {
+                degrees[v]--;
+            }
+        }        
+        return order;
+    }
+private:
+    typedef vector<vector<int>> graph;
+    
+    graph buildGraph(int numCourses, vector<vector<int>>& prerequisites) {
+        graph g(numCourses);
+        for (const auto& p : prerequisites) {
+            g[p[1]].push_back(p[0]);
+        }
+        return g;
+    }
+    
+    vector<int> computeIndegrees(const graph& g) {
+        vector<int> degrees(g.size(), 0);
+        for (const auto& adj : g) {
+            for (int v : adj) {
+                degrees[v]++;
+            }
+        }
+        return degrees;
+    }
+};
